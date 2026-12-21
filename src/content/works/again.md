@@ -1,6 +1,6 @@
 ---
 title: 再次见到你
-date: "2026-12"
+date: "2026-12-16"
 category: 碎片
 summary: 难道成长的道路上，终究要失去些什么吗？
 image: /autumn.webp
