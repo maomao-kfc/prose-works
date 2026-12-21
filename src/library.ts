@@ -1,4 +1,6 @@
 import {getCollection} from 'astro:content';
+export const siteTitle = '此间岁月';
+
 export async function writings(){
  const posts = await getCollection('works', ({data})=>!data.draft);
  return posts.sort((a,b)=> b.data.date.localeCompare(a.data.date)).map(post=>{

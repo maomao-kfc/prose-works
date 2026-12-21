@@ -1,4 +1,4 @@
-# 人间存稿
+# 此间岁月
 
 毛江俊的个人文学作品站。Astro 将 Markdown 生成静态页面，原 Cloudflare Pages Functions 继续处理《北邙山》的访问统计和阅读足迹。
 

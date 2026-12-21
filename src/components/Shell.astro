@@ -1,8 +1,8 @@
 ---
-import {writings} from '../library';
+import {siteTitle, writings} from '../library';
 import '../styles/type.css';
 import '../styles/site.css';
-const {title='人间存稿',desc='世界记不住我，那我便记住世界。',tab='',article=false}=Astro.props;
+const {title=siteTitle,desc='世界记不住我，那我便记住世界。',tab='',article=false}=Astro.props;
 const works = await writings();
 const links = [['/','文集'],['/archive/','归档'],['/about/','关于']];
 const memoir = works.find(work => work.id === 'beimangshan');
@@ -16,6 +16,7 @@ if (memoir) links.splice(1, 0, [memoir.url, memoir.data.title]);
 <meta name="description" content={desc} />
 <meta name="author" content="毛江俊" />
 <meta property="og:title" content={title} />
+<meta property="og:site_name" content={siteTitle} />
 <meta property="og:description" content={desc} />
 <meta property="og:type" content={article?'article':'website'} />
 <meta property="og:locale" content="zh_CN" />

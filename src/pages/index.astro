@@ -1,6 +1,6 @@
 ---
 import Shell from '../components/Shell.astro';
-import {writings} from '../library';
+import {siteTitle, writings} from '../library';
 const works=await writings();
 const cats=[...new Set(['散文','随笔','碎片',...works.map(p=>p.data.category)])].filter(c=>works.some(p=>p.data.category===c));
 ---
@@ -8,7 +8,7 @@ const cats=[...new Set(['散文','随笔','碎片',...works.map(p=>p.data.catego
 <section class="hero">
 <img class="vista" src="/lake.webp" alt="雪山倒映在湖面，一人在小舟上读书" fetchpriority="high"/>
 <div class="opening">
-<h1>人间存稿<span class="seal" aria-hidden="true">江俊</span></h1>
+<h1>{siteTitle}<span class="seal" aria-hidden="true">江俊</span></h1>
 <p>世界记不住我，那我便记住世界。</p>
 </div>
 <a class="down" href="#shelf" aria-label="向下浏览作品"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></a>

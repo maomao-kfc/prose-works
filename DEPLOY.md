@@ -1,4 +1,4 @@
-# 《人间存稿》首次上线指南
+# 《此间岁月》首次上线指南
 
 目标是让原来的 https://prose-works.pages.dev/ 打开文集，同时沿用《北邙山》的统计。全程使用原 Cloudflare Pages 项目，不需要重新申请域名或新建 KV。
 
@@ -78,7 +78,7 @@ git diff --cached --stat
 确认内容后，在本机建立提交。
 
 ```powershell
-git commit -m "将北邙山单篇站升级为人间存稿文集"
+git commit -m "将北邙山单篇站升级为《此间岁月》文集"
 ```
 
 ### 4.3 可选，先在 Cloudflare 看预览
