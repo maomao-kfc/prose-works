@@ -8,17 +8,18 @@ for (const file of fs.readdirSync(root,{recursive:true})) {
   if (!file.endsWith('index.html'))continue;
   const doc=read(file);
   const key='/'+file.replaceAll('\\','/').slice(0,-10);
-  book[key]={title:doc.match(/<title>(.*?)<\/title>/s)[1],main:doc.match(/<main>(.*?)<\/main>/s)[1]};
+  book[key]={title:doc.match(/<title>(.*?)<\/title>/s)[1],content:doc.match(/<main>.*?<\/footer>/s)[0]};
 }
 function route(){
- const root=document.querySelector('main');
  const views = new Map([...document.querySelectorAll('template')].map(t=>[t.dataset.path,t]));
  const change=()=>{
    const key=location.hash.slice(1).split('~')[0]||'/';
    const view=views.get(key)||views.get('/');
    document.title=view.dataset.title;
    document.body.classList.toggle('home',key==='/');
-   root.replaceChildren(view.content.cloneNode(true));
+   for (const tag of ['main','footer']) {
+     document.querySelector(tag).replaceWith(view.content.querySelector(tag).cloneNode(true));
+   }
    for(const link of document.querySelectorAll('.head nav a')) {
     if(link.getAttribute('href')==='#'+key)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -44,8 +45,8 @@ function route(){
 const index=read('search.json').replaceAll('<','\\u003c');
 const client='<script type="application/json" id="offline-index">'+index+'</script>'+
  '<script>'+read('read.js')+'\n('+route.toString()+')();</script>';
-const contents=Object.entries(book).map(([key,v])=>'<template data-path="'+key+'" data-title="'+v.title.replaceAll('"','&quot;')+'">'+v.main+'</template>').join('');
-let page=read('index.html').replace(/<main>.*?<\/main>/s,()=>'<main></main>'+contents)
+const contents=Object.entries(book).map(([key,v])=>'<template data-path="'+key+'" data-title="'+v.title.replaceAll('"','&quot;')+'">'+v.content+'</template>').join('');
+let page=read('index.html').replace(/<main>.*?<\/footer>/s,()=>'<main></main><footer></footer>'+contents)
  .replace(/href="\/(.*?)"/g,(t,p)=>p==='mountain.svg'?t:'href="#/'+p+'"')
  .replace('<script src="/read.js" defer></script>',()=>client);
 const files=fs.readdirSync(root,{recursive:true}).map(f=>f.replaceAll('\\','/'));

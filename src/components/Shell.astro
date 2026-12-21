@@ -36,7 +36,12 @@ if (memoir) links.splice(1, 0, [memoir.url, memoir.data.title]);
 </div>
 </header>
 <main><slot/></main>
-<footer><span>© {new Date().getFullYear()} 毛江俊 · 原创文字，未经许可请勿转载</span><a href="#top" onclick="window.scrollTo(0,0);return false">回到页首 ↑</a></footer>
+<footer>
+  <span>© {new Date().getFullYear()} 毛江俊 · 原创文字，未经许可请勿转载</span>
+  {tab==='归档' || tab==='关于'
+    ? <a href="/">回到首页</a>
+    : <a href="#top" onclick="window.scrollTo(0,0);return false">回到页首 ↑</a>}
+</footer>
 <dialog id="search" aria-label="搜索文集">
 <form method="dialog"><input type="search" aria-label="在标题与正文中搜索" placeholder="搜索标题与正文…" autofocus/><button aria-label="关闭搜索">×</button></form>
 <div class="matches">{works.map(p=><a href={p.url} data-post={p.id}><span>{p.data.title}</span><small>{p.data.category} · {p.data.date}</small></a>)}</div>

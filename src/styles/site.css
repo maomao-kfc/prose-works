@@ -65,12 +65,14 @@ footer{border-top:1px solid var(--line);padding:26px 0 32px;gap:15px}
 footer a{white-space:nowrap}
 .page{width:min(86%,750px);margin:64px auto 90px}
 .page h1{font-size:clamp(30px,4vw,44px);line-height:1.45;letter-spacing:.08em}
+.archive-subtitle{margin-top:12px;color:var(--muted);font-size:17px;line-height:1.9}
+.archive-subtitle span{display:inline-block}
 .year{margin-top:45px}
 .year h2{color:var(--cinnabar);font-size:26px;margin-bottom:12px}
 .year a{display:grid;grid-template-columns:80px 1fr auto;gap:10px;padding:18px 0;border-top:1px solid var(--line);align-items:center}
 .year b{font-size:19px;font-weight:500}
 .about img{margin:32px 0;border-radius:4px}
-.about p{margin:20px 0;font-size:18px;line-height:2}
+.about p{margin:20px 0;font-size:18px;line-height:2;text-wrap:balance}
 .reader{margin-top:20px}
 .reader h1{text-align:center;margin:38px auto 14px}
 .reader .meta{justify-content:center;color:var(--muted);margin:12px auto 32px}
