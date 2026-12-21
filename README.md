@@ -1,213 +1,67 @@
-# 《北邙山》散文网站
+# 人间存稿
 
-一个承载个人散文的静态网页，部署于 Cloudflare Pages，具备访问计数、访客足迹、反爬保护、重置口令验证等功能。
+毛江俊的个人文学作品站。Astro 将 Markdown 生成静态页面，原 Cloudflare Pages Functions 继续处理《北邙山》的访问统计和阅读足迹。
 
-## 🌐 访问地址
+## 新增、修改和撤下作品
 
-- **散文主页**：`https://prose-works.pages.dev`
-- **足迹查看（需口令）**：`https://prose-works.pages.dev/footprints.html?token=你的口令`
-- **重置计数器**：`https://prose-works.pages.dev/reset.html`
+1. 把根目录的 `TEMPLATE.md` 复制到 `src/content/works/`，例如 `first-snow.md`。建议文件名用英文小写字母、数字和短横线，网址为 `/works/first-snow/`。
+2. 编辑开头两行 `---` 之间的资料。填写标题 title、日期 date、分类 category 和摘要 summary。日期加引号，写成 `"2026-12"` 或 `"2026-12-21"`。分类可自定。
+3. image 可省略，默认雪山湖景。也可填 `/spring.webp`、`/autumn.webp` 或 `/hills.webp`。自选封面放在 public/ 内，路径从 / 写起。dedication 可选，填写落款前的题献。
+4. 在第二行分隔线下写正文。段落之间留空行，`## 章节名` 会生成目录和跳转锚点，`> 题记` 会排成引文。
+5. 确认可公开后，将 `draft: true` 改为 `draft: false`。保存后开发服务器会更新。构建会自动生成按日期倒序的首页、分类筛选、正文索引、归档、文章页面与相邻篇目。日期仅用于显示和排序，没有定时发布功能。
 
-## 📁 项目结构
+修改已发文章时直接编辑原 Markdown，保留文件名，以免分享链接失效。改动二级标题会改变该章的锚点。撤下作品可设 `draft: true` 后重新构建和部署。未写 draft 也按草稿处理。
 
-```
-/
-├── index.html              # 散文主页（含计数、反爬、足迹脚本）
-├── index2.html             # 散文主页旧版备份（不蒜子计数、有水印、无足迹）
-├── reset.html              # 计数器重置工具页（需口令验证）
-├── footprints.html         # 访客足迹展示页（需口令）
-├── functions/
-│   └── api/
-│       ├── count/
-│       │   └── [key].js    # 计数器 API (GET/POST/DELETE + CORS 白名单)
-│       └── visit-log.js    # 访客日志 API (分片存储、口令验证、心跳)
-├── README.md
-└── .gitignore
-```
+草稿不会进入成品，但 Git 仓库的读者仍能看到已提交的源文件。私人稿件、备忘、密钥不要放进公开仓库。public/ 的每个文件都会发布，包括未被文章引用的图片。
 
-## 🚀 部署指南
+## 本地写作与检查
 
-1. 将本项目推送到 GitHub 仓库。
-2. 在 Cloudflare Pages 中连接该仓库。
-3. 构建设置：
-   - **构建命令**：留空
-   - **输出目录**：`/`
-4. 部署完成后，在 Pages 项目 **Settings → Functions → KV namespace bindings** 中绑定一个 KV 命名空间，变量名为 `VISIT_COUNTER`。
-5. 配置管理口令（见下方 👇）。
-6. 重新部署，使 Functions 生效。
+在项目根目录使用 Node.js 22.12+（本次为 22.20.0）与 npm。
 
----
+| 命令 | 用途 |
+| --- | --- |
+| `npm ci` | 首次安装或锁文件更新后安装依赖 |
+| `npm run dev` | 开发预览，按终端网址打开，通常为 http://localhost:4321/ |
+| `npm run build` | 生成 dist/ |
+| `npm run preview` | 查看已构建的静态站，不含 Functions |
+| `npm run offline` | 重新构建并生成根目录 preview.html，可离线双击阅读 |
+| `npm test` | 在内存中验证去重、足迹、预览隔离与管理口令 |
+| `npm run pages:dev` | 构建后用本机已安装的 Wrangler 4 启动 http://127.0.0.1:8788/，包含本地 Functions 和模拟 KV |
 
-## � 管理口令 `ADMIN_TOKEN`
+用 Ctrl+C 停止服务。Pages 预览从 dist/ 读取静态文件，改稿后要重新构建。为保护旧仓库跟踪的 .wrangler/tmp 文件，预览命令在 .local/pages-preview/ 运行 Functions 副本，修改 functions/ 或 lib/ 后需重启。测试管理功能可在 .local/pages-preview/.dev.vars 中单独定义本机 ADMIN_TOKEN，切勿用线上口令。预览只供本机使用。
 
-### 为什么需要？
+## 从单篇网站迁移
 
-为了安全，`reset.html`（重置计数）和 `footprints.html`（查看访客足迹）都需要输入口令才能进入。口令不再硬编码在代码中，改为从 **环境变量** 读取。
+- 原项目由根目录 index.html 直接展示《北邙山》，两个接口在 functions/api/，部署依赖 Pages 控制台。仓库未提供独立 Worker 或 Wrangler 生产配置。
+- 新首页为 src/pages/index.astro。根目录旧 index.html 保留作原稿对照，旧 HTML 和 _incoming/ 不参与构建。不要双击旧 index.html 预览新版。
+- 原根网址及指向根网址的二维码打开文集，导航和首页卡片均可直达 `/works/beimangshan/`。原页无章节 id，新页由九个二级标题生成锚点。仓库中未找到可单独核对的二维码。
+- 《北邙山》的可见正文、题记与章节经逐段比对一致。修改请用 src/content/works/beimangshan.md，保留这个文件名以沿用专属入口和统计。
+- 《一生所有，干净自由》沿用参考工程的润色稿，《再次见到你》为暂定题名。三篇均沿用参考工程的公开标志。首次上线前确认题名、日期、公开范围和关于页文案。
+- 首页和阅读样式见 src/styles/，导航见 src/components/Shell.astro，文章页见 src/pages/works/[...slug].astro。插图及马善政字体子集随 public/ 提供，授权见 MaShanZheng-OFL.txt。
 
-### 配置步骤
+## 统计与管理
 
-1. 登录 Cloudflare 控制台 → 进入你的 Pages 项目 → **Settings → Environment variables**。
-2. 点击 **+ Add** 添加一个 **Secret** 类型的变量：
-   - **Name**：`ADMIN_TOKEN`
-   - **Value**：你自己设定的口令（建议 12 位以上、包含大小写字母和数字）
-3. 保存后 **重新部署**（Deploy）项目，新变量才会生效。
+- 仅在原域名 prose-works.pages.dev 顶层打开《北邙山》时，public/beimang.js 才触发计数、足迹与原 Cloudflare Web Analytics。文集首页、其他作品、本机和离线版不计入该篇。变更域名时同步检查此脚本、两个接口的来源白名单及 Analytics 设置。
+- `/api/count/prose-beimang` 沿用原 KV 键。首次访问 POST，之后 GET。Cookie hasVisited_v7 为一年，localStorage 同名标记持续有效，任一存在即去重。失败时沿用本机计数和短期标记。
+- `/api/visit-log` 沿用 visitor_id_v1 与 visitor: 前缀的记录。进入记录次数，每 30 秒心跳，离开累计停留时长。明细只供作者查看。
+- 管理页移到 public/，旧网址 `/footprints.html?token=管理口令`、`/reset.html` 保持可用。口令放入网址会留在历史记录中，请勿分享管理链接。管理页向 API 发送验证请求头。旧足迹查询仍兼容 URL 参数。重置在服务端再次校验，未设置 ADMIN_TOKEN 时拒绝查询和重置，无默认口令。
 
-### 使用方式
+## 首次切换 Cloudflare Pages
 
-- `footprints.html?token=你设定的口令` → 查看访客足迹
-- `reset.html` → 输入口令 → 验证通过后显示重置按钮
+本地修改不会更新线上设置。确认效果后，使用原 Pages 项目及其 Git 集成。
 
-### 降级说明
+1. 在首次推送新版之前，将 Pages 构建命令从空改为 `npm run build`，输出目录从仓库根改为 `dist`，项目根目录保持仓库根。使用兼容的 Node.js 版本，例如 NODE_VERSION 设为 22.20.0。
+2. 核对生产环境 VISIT_COUNTER 仍绑定原 KV 命名空间，ADMIN_TOKEN 仍为 Secret。不要新建替换原 KV，不要清零。测试部署使用独立的测试 KV。
+3. 本机执行 `npm test` 和 `npm run build`。确认 dist/ 仅含公开页面、搜索索引、管理页、脚本、字体授权及插图。不要上传仓库根、.local/、.wrangler/、_incoming/ 或 preview.html。
+4. 确认后再把新版源码、package.json、锁文件、functions/、lib/、public/ 等提交并推送至原项目设置的生产分支。Pages 从根目录编译 Functions 并发布 dist/。只上传静态文件会缺少统计后端。
+5. 后续改稿只需提交对应 Markdown 和新增配图，推送后由原 Git 集成重建。上线后检查首页、文章、管理页和统计。勿用重置按钮测试生产数据。
 
-如果没有配置 `ADMIN_TOKEN`，API 会回退到默认口令 `ILoveBeimang`。**生产环境强烈建议配置自己的 `ADMIN_TOKEN`。**
+参考 [Pages 构建设置](https://developers.cloudflare.com/pages/configuration/build-configuration/)、[Functions 本地开发](https://developers.cloudflare.com/pages/functions/local-development/) 和 [KV 绑定](https://developers.cloudflare.com/pages/functions/bindings/)。
 
----
+## 回退
 
-## � 计数器功能
+本次合并前的原文件备份在本机 `.local/pre-renjian-20261221/`，原入口仍在根目录。回退前先另存合并后的新增稿件和后续改动。停止预览，将新加的 src/、public/、scripts/、lib/、tests/、Astro 配置、文章模板与 npm 文件移到项目外暂存，按需从备份恢复原 README、.gitignore、管理页与 functions/。保留原有未跟踪稿件，不使用整库清理命令。
 
-### 计数逻辑
-- 页面首次加载时自动递增总访问人数（通过 `POST /api/count/prose-beimang`）。
-- 同一浏览器通过 **Cookie (`hasVisited_v7`)** 和 **localStorage** 双重去重，365 天内不重复计数。
-- 总计数存储在 Cloudflare KV 中，全局共享。
-- 支持防缓存：每次 GET 请求携带随机参数，避免浏览器缓存旧数字。
-- **CORS 白名单**：只允许 `prose-works.pages.dev` 和 `localhost:8788` 调用（生产环境请按需调整）。
+若日后线上需要回退，在 Pages 选择此前成功的部署回滚，并核对后续构建设置与对应源码版本。不要将当前仓库根目录重新作为静态发布目录。回滚页面和代码不需要改动 KV 数据。
 
-### 重置计数
-- 打开 `reset.html` → 输入管理口令 → 点击按钮即可清零。
-- 也可在 Cloudflare 仪表板 → KV 中手动删除 `prose-beimang` 键。
-
-### 自定义计数器 Key
-在 `index.html` 中修改 `VISIT_KEY` 变量（如 `prose-beimang-v2`），即可从零开始新计数（旧数据保留）。
-
----
-
-## 👣 访客足迹系统
-
-### 记录内容
-- 匿名访客 ID（随机生成，存储于 localStorage，不泄露隐私）
-- 访问次数
-- 总停留时长（毫秒）
-- 最后活跃时间
-- 首次访问时间
-
-### 查看足迹
-访问 `footprints.html?token=你的ADMIN_TOKEN`。
-
-### 数据更新逻辑
-- **进入页面**：发送 `type=enter`，访问次数 +1。
-- **离开页面**：发送 `type=leave`，记录本次停留时长并累加到总时长。
-- **每 30 秒心跳**：发送 `type=heartbeat`，仅更新最后活跃时间，不增加访问次数。
-
-### 数据存储（分片存储）
-- **旧版**：所有日志塞进一个 `visitor-logs` KV key，JSON 数组。问题：高并发覆盖、无限增长可能超 KV 25MB 限制。
-- **新版**：每个访客使用独立的 KV key（`visitor:visitor-xxxx`），写入互不影响，单条记录极小不会超限。
-- **查询方式**：使用 `KV.list({ prefix: 'visitor:' })` 分页遍历汇总，支持数千访客。
-
----
-
-## 🛡️ 反爬保护
-
-- 电脑端：禁止右键菜单、文本选择、拖拽、Ctrl+C/F12 等快捷键。
-- 移动端：禁止长按弹出菜单，但不影响页面滚动。
-- 如果需要暂时关闭保护，可在 `index.html` 和 `index2.html` 中将反爬脚本注释掉。
-
----
-
-## 📊 其他统计
-
-- **Cloudflare Web Analytics**：已内嵌于页面，匿名统计页面浏览量、国家、设备等信息（只统计 `index.html`，不统计 `index2.html`）。登录 Cloudflare 仪表板查看。
-- **足迹系统**：可详细查看每位匿名访客的停留时长和访问次数，仅供作者本人通过密码查看。
-
----
-
-## 🛠️ 常见配置
-
-| 配置项 | 文件位置 | 说明 |
-|--------|----------|------|
-| 计数器 Key | `index.html` → `VISIT_KEY` | 更换以重置全局计数 |
-| 去重 Cookie 名 | `index.html` → `COOKIE_NAME` | 更改可强制所有访客重新计数 |
-| 去重有效期 | `index.html` → `setCookie` 的第三个参数 | 默认 365 天 |
-| 管理口令 | Cloudflare Pages → Environment variables → `ADMIN_TOKEN` | **强烈建议设置** |
-| 文章字数/作者 | `index.html` 底部 `.article-meta` | 直接编辑 HTML |
-| 反爬开关 | `index.html` / `index2.html` 中反爬脚本部分 | 注释或取消注释 |
-| CORS 白名单 | `functions/api/count/[key].js` 和 `visit-log.js` | 添加自定义域名 |
-
----
-
-## 📖 本地开发
-
-### 方式一：快速预览（无 API）
-直接双击 `index.html` 用浏览器预览样式。计数器、足迹等 API 功能会导致网络报错，但不影响页面显示。
-
-### 方式二：完整运行（含 API）
-
-```bash
-# 安装 wrangler（只需一次）
-npm install -g wrangler
-
-# 登录 Cloudflare（只需一次，会打开浏览器授权）
-wrangler login
-
-# 在项目根目录运行开发服务器（必须带 --kv 参数绑定 KV）
-wrangler pages dev . --port 8788 --kv VISIT_COUNTER
-```
-
-终端会输出类似 `http://localhost:8788`，打开即可看到完整效果，计数器和足迹都能正常工作。
-
-> 注意：本地开发时 `ADMIN_TOKEN` 环境变量需要单独配置，或使用默认口令 `ILoveBeimang`。
-
----
-
-## ✅ 验证清单
-
-部署后按以下步骤逐一验证，确保功能正常：
-
-### 1. Cloudflare Dashboard 确认
-
-| 检查项 | 位置 | 预期状态 |
-|--------|------|----------|
-| KV 绑定 | Settings → Functions → KV namespace bindings | `VISIT_COUNTER` 已绑定 |
-| 管理口令 | Settings → Environment variables | `ADMIN_TOKEN` 已添加（Secret 类型） |
-
-### 2. 接口验证（终端 curl）
-
-先运行 `wrangler pages dev .`，另开终端执行：
-
-```bash
-# 计数器读取
-curl "http://localhost:8788/api/count/prose-beimang?t=123456"
-# 预期：{"count": N}
-
-# 计数器 +1
-curl -X POST "http://localhost:8788/api/count/prose-beimang"
-# 预期：{"count": N+1}
-
-# 足迹查询（替换为你的口令）
-curl "http://localhost:8788/api/visit-log?action=query&token=你的口令"
-# 预期：[] 或 [{"vid":"visitor-xxx","visits":1,...}]
-
-# 足迹查询（错误口令）
-curl "http://localhost:8788/api/visit-log?action=query&token=wrong"
-# 预期：{"error":"Forbidden"}
-```
-
-### 3. 浏览器验证
-
-| 操作 | 预期结果 |
-|------|----------|
-| 打开 `localhost:8788` | 页面正常显示，"已有 X 位朋友来过"有数字 |
-| 刷新页面 | 数字不变（同一设备去重） |
-| 无痕窗口打开 | 数字 +1（新设备） |
-| 打开 `footprints.html?token=你的口令` | 显示访客表格 |
-| 打开 `footprints.html?token=wrong` | 显示"无权限访问" |
-| 打开 `reset.html` → 输入口令 → 重置 | 计数归零 |
-
----
-
-## 📄 许可
-
-原创稿件，未经许可请勿转载。
-
----
-
-> 写于 2026 年，致青春，致所有曾在时光里留下印记的人。
+原创文字，未经许可请勿转载。

@@ -4,3 +4,11 @@ node_modules/
 
 # 本地备忘（含口令等敏感信息，不提交到 Git）
 .local/
+# Astro 和仅限本机的文件
+.astro/
+dist/
+.env*
+.dev.vars*
+.DS_Store
+/preview.html
+/_incoming/

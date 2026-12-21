@@ -1,0 +1,29 @@
+---
+import Shell from '../components/Shell.astro';
+import {writings} from '../library';
+const works=await writings();
+const cats=[...new Set(['散文','随笔','碎片',...works.map(p=>p.data.category)])].filter(c=>works.some(p=>p.data.category===c));
+---
+<Shell tab="文集">
+<section class="hero">
+<img class="vista" src="/lake.webp" alt="雪山倒映在湖面，一人在小舟上读书" fetchpriority="high"/>
+<div class="opening">
+<h1>人间存稿<span class="seal" aria-hidden="true">江俊</span></h1>
+<p>世界记不住我，那我便记住世界。</p>
+</div>
+<a class="down" href="#shelf" aria-label="向下浏览作品"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></a>
+</section>
+<section id="shelf">
+<div class="bar">
+<h2>作品集</h2>
+<div class="filters" aria-label="按体裁筛选">{['全部',...cats].map((c,i)=><button aria-pressed={i===0?'true':'false'} data-filter={i===0?'':c}>{c}</button>)}</div>
+</div>
+<div class="grid">{works.map(p=>
+<a class="entry" href={p.url} data-cat={p.data.category}>
+<div class="picture"><img src={p.data.image} alt="" /></div>
+<div class="meta">{p.data.category}<i></i><time datetime={p.data.date}>{p.data.date.replaceAll('-','.')}</time></div>
+<h3>{p.data.title}<span aria-hidden="true">↗</span></h3>
+<p>{p.data.summary}</p>
+</a>)}</div>
+</section>
+</Shell>

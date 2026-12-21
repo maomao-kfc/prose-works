@@ -1,3 +1,5 @@
+import { isAdmin } from '../../lib/admin.js';
+
 // ============================================================================
 // 访客足迹日志 API
 // 路由：/api/visit-log
@@ -13,7 +15,7 @@
 //   POST ?action=add&vid=xxx&type=enter    → 进入页面（访问次数 +1）
 //   POST ?action=add&vid=xxx&type=leave    → 离开页面（计算停留时长）
 //   POST ?action=add&vid=xxx&type=heartbeat → 心跳（仅更新活跃时间）
-//   GET  ?action=query&token=xxx           → 查询所有访客记录（需口令）
+//   GET ?action=query (requires ADMIN_TOKEN)
 // ============================================================================
 
 export async function onRequest(context) {
@@ -32,7 +34,7 @@ export async function onRequest(context) {
   const corsHeaders = {
     'Access-Control-Allow-Origin': corsOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
   };
 
   // 处理 CORS 预检请求
@@ -139,13 +141,8 @@ export async function onRequest(context) {
   // 查询所有访客日志（需口令验证）
   // ================================================================
   if (request.method === 'GET' && action === 'query') {
-    // 【新增优化】口令从环境变量读取，不再硬编码
-    // 旧版：token !== 'ILoveBeimang'（口令写死在代码里，不安全）
-    // 新版：优先读取 env.ADMIN_TOKEN 环境变量，未设置则降级为默认口令
-    // 配置方式：Cloudflare Pages → Settings → Environment variables → 添加 ADMIN_TOKEN
-    const token = url.searchParams.get('token');
-    const validToken = env.ADMIN_TOKEN || 'ILoveBeimang';
-    if (token !== validToken) {
+    // 旧足迹链接仍可用，新管理页通过请求头验证。
+    if (!isAdmin(request, env)) {
       return new Response(JSON.stringify({ error: 'Forbidden' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -182,7 +179,7 @@ export async function onRequest(context) {
     allRecords.sort((a, b) => (b.lastLeave || b.lastHeartbeat || 0) - (a.lastLeave || a.lastHeartbeat || 0));
 
     return new Response(JSON.stringify(allRecords), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
     });
   }
 

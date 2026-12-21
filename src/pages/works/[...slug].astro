@@ -1,0 +1,35 @@
+---
+import Shell from '../../components/Shell.astro';
+import {writings} from '../../library';
+import {render} from 'astro:content';
+export async function getStaticPaths(){
+  const works=await writings();
+  return works.map((work,i)=>({params:{slug:work.id},props:{work,newer:works[i-1],older:works[i+1]}}));
+}
+const {work,newer,older}=Astro.props;
+const {Content,headings}=await render(work);
+const {title,category,summary,date,image,dedication}=work.data;
+const sections=headings.filter(h=>h.depth===2);
+---
+<Shell title={title} desc={summary} article>
+{work.id==='beimangshan' && <Fragment slot="scripts"><script is:inline src="/beimang.js" data-beacon='{"token": "ab60b105e61d47b9abf03d95d9324e7d"}' defer></script></Fragment>}
+<div id="progress"></div>
+<div class="page reader">
+<div class="options"><a href="/" class="back">← 文集</a>
+{sections.length>0 && <details><summary>章节目录</summary><nav>{sections.map(s=><a href={'#'+s.slug}>{s.text}</a>)}</nav></details>}
+<button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="放大字号">A+</button></div>
+<h1>{title}</h1>
+<div class="meta">{category}<i></i>{date.replaceAll('-','.')}<i></i>{work.words} 字<i></i>约 {work.minutes} 分钟</div>
+<img class="cover" src={image} alt="" />
+<article><Content /></article>
+<div class="sign">{dedication&&<div>——{dedication}</div>}毛江俊</div>
+{work.id==='beimangshan' && <div class="memoir">
+  <p>个人纪念散文（Personal Memoir,Personal Memorial Essays）</p>
+  <p id="visits" hidden>已有 <span id="visit-count"></span> 位朋友来过</p>
+</div>}
+<div class="nearby">
+{newer?<a href={newer.url}>← {newer.data.title}</a>:<a href="/">← 文集</a>}
+{older?<a href={older.url}>{older.data.title} →</a>:<a href="/archive/">全部归档 →</a>}
+</div>
+</div>
+</Shell>

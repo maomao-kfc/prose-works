@@ -1,0 +1,17 @@
+{
+  "name": "renjian-prose",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "offline": "npm run build && node scripts/offline.mjs",
+    "pages:dev": "node scripts/prepare-pages.mjs && cd .local/pages-preview && wrangler pages dev ../../dist --ip 127.0.0.1 --port 8788 --kv VISIT_COUNTER --persist-to ../pages-kv --compatibility-date 2026-07-01"
+  },
+  "dependencies": {
+    "astro": "^5.16.0"
+  }
+}

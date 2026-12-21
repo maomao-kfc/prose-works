@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 	<head>
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
 		<meta charset="utf-8">
 		<title>足迹</title>
 		<style>
@@ -61,15 +63,13 @@
 			// ================================================================
 
 			// 从 URL 参数中提取口令
-			// 例：footprints.html?token=ILoveBeimang → TOKEN = 'ILoveBeimang'
 			const TOKEN = new URLSearchParams(window.location.search).get('token') || '';
-			// 构建查询 API 地址，口令通过 URL 参数传递
-			const API = `/api/visit-log?action=query&token=${TOKEN}`;
+			// 构建查询 API 地址，向接口请求时使用请求头
+			const API = "/api/visit-log?action=query";
 
 			// ================================================================
 			// 工具函数：毫秒数转可读时长
 			// ================================================================
-			// 例：65000ms → "1 分 5 秒"
 			//     3723000ms → "1 小时 2 分"
 			// ================================================================
 			function formatDuration(ms) {
@@ -82,7 +82,6 @@
 			}
 
 			// 时间戳转本地时间字符串
-			// 例：1720800000000 → "2024/7/12 22:40:00"
 			function formatTime(ts) {
 				return new Date(ts).toLocaleString();
 			}
@@ -94,7 +93,7 @@
 			//                   totalDuration, lastHeartbeat }, ...]
 			// 按最后活跃时间倒序排列（最近访问的排最前）
 			// ================================================================
-			fetch(API)
+			fetch(API, { headers: { Authorization: "Bearer " + encodeURIComponent(TOKEN) }, cache: "no-store" })
 				.then(r => r.json())
 				.then(data => {
 					// 隐藏加载提示
@@ -110,12 +109,12 @@
 					const tbody = document.querySelector('#log-table tbody');
 					data.forEach(log => {
 						const row = tbody.insertRow();
-						row.innerHTML = `
-                        <td>${log.vid}</td>
-                        <td>${log.visits}</td>
-                        <td class="duration">${formatDuration(log.totalDuration)}</td>
-                        <td>${formatTime(log.lastLeave)}</td>
-                    `;
+						row.insertCell().textContent = log.vid;
+						row.insertCell().textContent = log.visits;
+						const duration = row.insertCell();
+						duration.className = 'duration';
+						duration.textContent = formatDuration(log.totalDuration);
+						row.insertCell().textContent = formatTime(log.lastLeave);
 					});
 
 					// 显示表格

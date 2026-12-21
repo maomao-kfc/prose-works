@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
     <meta charset="UTF-8">
     <title>重置计数器</title>
     <style>
@@ -21,7 +23,7 @@
     <!-- ===== 口令验证区（新增） ===== -->
     <!-- 旧版：直接显示重置按钮，任何人都能重置计数器，不安全 -->
     <!-- 新版：必须先输入管理口令，验证通过后才显示操作区 -->
-    <!-- 口令通过 /api/visit-log?action=query&token=xxx 接口验证 -->
+    <!-- 口令通过 /api/visit-log?action=query 接口验证 -->
     <div id="auth-section">
         <p>请输入管理口令</p>
         <!-- type="password" 隐藏输入内容，防止旁人偷看 -->
@@ -45,11 +47,13 @@
         // ================================================================
         // 口令验证函数
         // ================================================================
-        // 原理：调用足迹查询接口 /api/visit-log?action=query&token=xxx
+        // 原理：调用足迹查询接口 /api/visit-log?action=query
         //       如果口令正确，接口返回 200 + 访客数据
         //       如果口令错误，接口返回 403 Forbidden
         // 这里只关心状态码，不需要返回的数据内容
         // ================================================================
+        function authHeaders() { return { Authorization: "Bearer " + encodeURIComponent(TOKEN) }; }
+
         function authenticate() {
             TOKEN = document.getElementById('token-input').value.trim();
             if (!TOKEN) {
@@ -57,8 +61,8 @@
                 return;
             }
             // 通过调用足迹查询接口验证口令是否正确
-            // encodeURIComponent 防止口令中含特殊字符导致 URL 解析错误
-            fetch(`/api/visit-log?action=query&token=${encodeURIComponent(TOKEN)}`)
+            // encodeURIComponent 防止口令中含特殊字符导致 请求头编码错误
+            fetch("/api/visit-log?action=query", { headers: authHeaders(), cache: "no-store" })
                 .then(r => {
                     if (r.ok) {
                         // 验证通过：隐藏验证区，显示操作区
@@ -99,7 +103,7 @@
             // 二次确认，防止误触
             if (!confirm('确定要将计数器归零吗？')) return;
             try {
-                const res = await fetch(`${BASE}/${KEY}`, { method: 'DELETE' });
+                const res = await fetch(`${BASE}/${KEY}`, { method: 'DELETE', headers: authHeaders() });
                 const data = await res.json();
                 if (res.ok) {
                     // 重置成功，更新页面显示

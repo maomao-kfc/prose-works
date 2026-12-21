@@ -1,3 +1,5 @@
+import { isAdmin } from '../../../lib/admin.js';
+
 // ============================================================================
 // 访问计数器 API
 // 路由：/api/count/:key  （Cloudflare Pages Functions 动态路由）
@@ -38,7 +40,7 @@ export async function onRequest(context) {
     'Access-Control-Allow-Origin': corsOrigin,
     // 新增 DELETE 方法支持（旧版只有 GET, POST, OPTIONS）
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
   };
 
   // 处理 CORS 预检请求（浏览器跨域请求前会先发 OPTIONS 探测）
@@ -72,6 +74,9 @@ export async function onRequest(context) {
   // ---- DELETE：重置计数为 0 ----
   // 用于 reset.html 管理页面归零计数器
   if (request.method === 'DELETE') {
+      if (!isAdmin(request, env)) {
+        return Response.json({ error: 'Forbidden' }, { status: 403, headers: corsHeaders });
+      }
       await env.VISIT_COUNTER.put(key, '0');
       return new Response(JSON.stringify({ count: 0 }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
