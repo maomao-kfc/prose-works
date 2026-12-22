@@ -3,7 +3,7 @@ title: 审视
 date: "2026-12-22"
 category: 随笔
 subtitle: 我翻遍了她的故事，试图看清她是怎样的人，最后却在字里行间，看见了自己
-image: /lake.webp
+image: /shenshi.webp
 draft: false
 ---
 
