@@ -75,6 +75,7 @@ footer a{white-space:nowrap}
 .about p{margin:20px 0;font-size:18px;line-height:2;text-wrap:balance}
 .reader{margin-top:20px}
 .reader h1{text-align:center;margin:38px auto 14px}
+.reader .subtitle{margin:0 auto 18px;text-align:center;font-size:clamp(16px,2vw,18px);line-height:1.9;color:var(--muted);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .reader .meta{justify-content:center;color:var(--muted);margin:12px auto 32px}
 .reader .meta i{width:3px;height:3px;border-radius:50%;background:currentColor}
 .cover{aspect-ratio:3;height:auto;border-radius:4px;margin:0 auto 46px}
